@@ -117,12 +117,16 @@ class CineApplication(Adw.Application):
             win.mpv.stop()
 
         for gfile in files:
-            path = gfile.get_path() or gfile.get_uri()
-            if os.path.exists(path):
+            if path := gfile.get_path():
+                if os.path.exists(path):
+                    win.mpv.loadfile(path, "append-play")
+                    continue
+            elif path := gfile.get_uri():
                 win.mpv.loadfile(path, "append-play")
-            else:
-                win.set_win_size_and_present()
-                win.show_toast(_("File Error") + f": {path}")
+                continue
+
+            win.set_win_size_and_present()
+            win.show_toast(_("File Error") + f": {path}")
 
         if not is_first_win:
             # Pause previous opened windows
