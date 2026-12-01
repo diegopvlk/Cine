@@ -1910,14 +1910,58 @@ class CineWindow(Adw.ApplicationWindow):
         def on_path_change(_name, path):
             self._video_path = path
 
+        self._vparams = {}
+        self._vcrop = ""
+
+        @self.mpv.property_observer("video-params")
+        def on_vparams_change(_name, vparams):
+            self._vparams = vparams
+
+        @self.mpv.property_observer("video-crop")
+        def on_vcrop_change(_name, vcrop):
+            self._vcrop = vcrop
+
         def _get_vid_w_h(rotate_val):
-            vid_w = cast(int, self.mpv.width) or 1920
-            vid_h = cast(int, self.mpv.height) or 1080
+            vparams = cast(dict, self._vparams) or {}
+            w, h = vparams.get("w", 1920), vparams.get("h", 1080)
 
-            if (rotate_val % 360) in (90, 270):
-                vid_w, vid_h = vid_h, vid_w
+            # if crop is set, this is faster than waiting for dw and dh
+            # we want the startup resize to be as fast as possible
+            if isinstance(crop := self._vcrop, str):
+                try:
+                    if ":" in crop:
+                        rx, ry = map(float, crop.split(":"))
+                        if rx > 0 and ry > 0:
+                            r = rx / ry
+                            cw, ch = (
+                                (round(h * r), h) if w / h > r else (w, round(w / r))
+                            )
+                            if cw >= 1 and ch >= 1:
+                                w, h = cw, ch
+                    else:
+                        dims, *offs = crop.replace("-", "+-").split("+")
+                        if len(offs) in (0, 2):
+                            w_s, h_s = (dims if "x" in dims else f"{dims}x").split("x")
+                            cw, ch, cx, cy = (
+                                round(t * float(s[:-1]) / 100)
+                                if s.endswith("%")
+                                else int(float(s or 0))
+                                for s, t in zip(
+                                    (w_s, h_s, *(offs or ("0", "0"))), (w, h, w, h)
+                                )
+                            )
+                            cw, ch = cw or w, ch or h
+                            if 0 <= cx <= w - cw and 0 <= cy <= h - ch:
+                                w, h = cw, ch
+                except ValueError:
+                    pass
 
-            return vid_w, vid_h
+            # same for aspect
+            par = vparams.get("par", 1.0)
+            vid_w = round(w * par) if par > 1 else w
+            vid_h = round(h / par) if 0 < par < 1 else h
+
+            return (vid_h, vid_w) if (rotate_val % 360) in (90, 270) else (vid_w, vid_h)
 
         @self.mpv.property_observer("video-params/rotate")
         def on_rotate_change(_name, rotate_val):
@@ -1932,6 +1976,20 @@ class CineWindow(Adw.ApplicationWindow):
             if settings.get_boolean("auto-window-resize"):
                 vid_w, vid_h = _get_vid_w_h(rotate_val)
                 idle_add_once(self.set_win_size_and_present, vid_w, vid_h, False)
+
+        @self.mpv.property_observer("video-out-params/dw")
+        @self.mpv.property_observer("video-out-params/dh")
+        def on_aspect_crop_change(_name, value):
+            if value is None or not self._presented:
+                return
+
+            if isinstance(vparams := self._vparams, dict):
+                rotate = vparams.get("rotate", 0)
+                if settings.get_boolean("auto-window-resize"):
+                    vid_w, vid_h = self.mpv.dwidth, self.mpv.dheight
+                    if (rotate % 360) in (90, 270):
+                        vid_w, vid_h = vid_h, vid_w
+                    idle_add_once(self.set_win_size_and_present, vid_w, vid_h, False)
 
         @self.mpv.property_observer("vid")
         def on_vid_change(_name, value):
