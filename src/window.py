@@ -1209,42 +1209,36 @@ class CineWindow(Adw.ApplicationWindow):
     def on_next_clicked(self, *args):
         self._navigate_playlist(+1)
 
-    def _on_subtitle_selected(self, action, parameter):
+    def _on_subtitle_selected(self, action, param):
         self.mpv.command_async("set", "sub-visibility", "yes")
-        track_id = parameter.get_int32()
-        self.mpv.sid = track_id if track_id > 0 else "no"
-        action.set_state(parameter)
+        self.mpv.sid = param.get_int32()
+        action.set_state(param)
 
-    def _on_audio_selected(self, action, parameter):
-        track_id = parameter.get_int32()
-        self.mpv.aid = track_id
-        action.set_state(parameter)
+    def _on_audio_selected(self, action, param):
+        self.mpv.aid = param.get_int32()
+        action.set_state(param)
 
-    def _on_video_selected(self, action, parameter):
-        track_id = parameter.get_int32()
-        self.mpv.vid = track_id
-        action.set_state(parameter)
+    def _on_video_selected(self, action, param):
+        self.mpv.vid = param.get_int32()
+        action.set_state(param)
 
-    def _on_chapter_selected(self, action, parameter):
-        chapter_index = parameter.get_int32()
-        self.mpv.chapter = chapter_index
-        action.set_state(parameter)
+    def _on_chapter_selected(self, action, param):
+        self.mpv.chapter = param.get_int32()
+        action.set_state(param)
 
-    def _on_edition_selected(self, action, parameter):
-        edition_id = parameter.get_int32()
-        self.mpv.edition = edition_id
-        action.set_state(parameter)
+    def _on_edition_selected(self, action, param):
+        self.mpv.edition = param.get_int32()
+        action.set_state(param)
 
     @Gtk.Template.Callback()
     def _sync_chapter_menu_selected(self, *args):
-        if action := self.lookup_action("select-chapter"):
-            chapter = self.mpv.chapter
-            a = cast(Gio.SimpleAction, action)
-            a.set_state(GLib.Variant("i", chapter if chapter is not None else -1))
-        if action := self.lookup_action("select-edition"):
-            edition = self.mpv.current_edition
-            a = cast(Gio.SimpleAction, action)
-            a.set_state(GLib.Variant("i", edition if edition is not None else -1))
+        a_chapter = self._actions["select-chapter"]
+        c = self.mpv.chapter
+        a_chapter.set_state(GLib.Variant("i", c if c is not None else -1))
+
+        a_edition = self._actions["select-edition"]
+        e = self.mpv.current_edition
+        a_edition.set_state(GLib.Variant("i", e if e is not None else -1))
 
     def _update_play_pause_icon(self, paused):
         play = "cine-playback-start-symbolic"
@@ -2112,11 +2106,10 @@ class CineWindow(Adw.ApplicationWindow):
         }
 
         def set_track(name, value):
-            action_name = track_map.get(name) or ""
+            action_name = track_map.get(name, "")
             val = value if isinstance(value, int) else 0
-            if action := self.lookup_action(action_name):
-                a = cast(Gio.SimpleAction, action)
-                a.set_state(GLib.Variant("i", val))
+            if action := self._actions[action_name]:
+                action.set_state(GLib.Variant("i", val))
 
         def on_track_change(name, value):
             idle_add_once(set_track, name, value)
@@ -2124,9 +2117,9 @@ class CineWindow(Adw.ApplicationWindow):
         for prop in track_map:
             self.mpv.property_observer(prop)(on_track_change)
 
-        @self.mpv.property_observer("track-list")
-        def on_track_list_change(_name, track_list):
-            idle_add_once_debounced(self._update_track_menus, track_list)
+        @self.mpv.property_observer("track-list/count")
+        def on_track_list_count_change(_name, _count):
+            idle_add_once_debounced(self._update_track_menus, self.mpv.track_list)
 
         @self.mpv.property_observer("chapter-list")
         def on_chapter_list_change(_name, chapters):
