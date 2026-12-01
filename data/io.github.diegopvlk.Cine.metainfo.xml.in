@@ -72,7 +72,22 @@
   </requires>
 
   <releases>
+    <release version="1.9.2" date="2026-12-01">
+      <description translate="no">
+        <ul>
+          <li>Auto Window Resize now adapts to video crop and aspect ratio</li>
+          <li>Fixed URIs not opening</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.1" date="2026-11-27">
+      <description translate="no">
+        <ul>
+          <li>Fixed thumbnails sometimes not showing</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.9.0" date="2026-11-25">
       <description translate="no">
         <ul>
           <li>New: Added a preference for Auto Window Resize</li>
