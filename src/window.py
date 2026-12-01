@@ -1211,7 +1211,11 @@ class CineWindow(Adw.ApplicationWindow):
 
     def _on_subtitle_selected(self, action, param):
         self.mpv.command_async("set", "sub-visibility", "yes")
-        self.mpv.sid = param.get_int32()
+        id = param.get_int32()
+        # watch later can cause issues when selecting external subs
+        # so we make sure that it always triggers a change
+        self.mpv.sid = max(0, id - 1)
+        self.mpv.sid = id
         action.set_state(param)
 
     def _on_audio_selected(self, action, param):
