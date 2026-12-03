@@ -1508,7 +1508,7 @@ class CineWindow(Adw.ApplicationWindow):
         key_name = Gdk.keyval_name(keyval)
 
         self._ctrl_pressed = event_type == "keypress" and (
-            key_name == "Control_L " or key_name == "Control_R"
+            key_name == "Control_L" or key_name == "Control_R"
         )
 
         if self._space_holding and event_type == "keyup":
