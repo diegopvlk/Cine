@@ -555,22 +555,6 @@ class CineWindow(Adw.ApplicationWindow):
             "done", lambda *a: self.set_gravity(Gtk.WindowGravity.TOP_START)
         )
 
-        # TODO: remove for gnome 51
-        # Somehow because the options menu contains other menus popovers inside,
-        # when closing it, contains_pointer from header/controls still returns True,
-        # even if not hovering; setting Gtk.PropagationLimit.NONE seems to be the only way to fix it
-        # Also affects click behaviour, when closing without the workaround, click gesture wont work
-        # and will activate the window_handle clicks instead, until controls are hovered again
-        def set_p_limit_workaround(btn, _gparam):
-            limit = (
-                Gtk.PropagationLimit.NONE
-                if btn.props.active
-                else Gtk.PropagationLimit.SAME_NATIVE
-            )
-            self.motion_controls.set_propagation_limit(limit)
-
-        self.options_menu_btn.connect("notify::active", set_p_limit_workaround)
-
     def _animate_resize(self, prev_w, prev_h, new_w, new_h):
         self.set_gravity(Gtk.WindowGravity.CENTER)
         self._resize_bounds = (prev_w, prev_h, new_w, new_h)
