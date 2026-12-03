@@ -25,6 +25,7 @@ from gettext import ngettext
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
+from .mpv import ShutdownError
 from .utils import idle_add_once, is_local_path, timeout_add_once
 
 logger = logging.getLogger(__name__)
@@ -287,7 +288,10 @@ class Playlist(Adw.Dialog):
             row = list_item.get_child()
             if obj.playing:
                 row.add_css_class("playing-item-playlist")
-                set_item(self._mpv.playlist[obj.position])
+                try:
+                    set_item(self._mpv.playlist[obj.position])
+                except ShutdownError:
+                    pass
             else:
                 row.remove_css_class("playing-item-playlist")
 
