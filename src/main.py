@@ -92,7 +92,7 @@ class CineApplication(Adw.Application):
         win = CineWindow(application=self)
 
         if should_auto_resize and settings.get_boolean("save-session"):
-            win.realize()  # auto resize when restoring session
+            # realize or present from save_session.py
             return
 
         win.realize()

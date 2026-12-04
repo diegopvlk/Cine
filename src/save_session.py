@@ -62,8 +62,11 @@ def restore_last_playlist(window):
         FILE = LAST_PLAYLIST_FILE
 
         if not os.path.exists(FILE) or os.path.getsize(FILE) == 0:
+            window.realize()
+            window.set_win_size_and_present()
             return
 
+        window.realize()
         window.start_page.set_sensitive(False)
         idle_add_once(window.mpv.loadfile, FILE, "replace")
         idle_add_once(window.show_toast, _("Session Restored"), True)
