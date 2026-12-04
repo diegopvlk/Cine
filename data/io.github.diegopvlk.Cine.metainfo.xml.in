@@ -72,6 +72,14 @@
   </requires>
 
   <releases>
+    <release version="1.9.3" date="2026-12-04">
+      <description translate="no">
+        <ul>
+          <li>Fixed window not showing with an empty session playlist file</li>
+          <li>Fixed cursor centric zoom not working with left ctrl</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.2" date="2026-12-01">
       <description translate="no">
         <ul>
