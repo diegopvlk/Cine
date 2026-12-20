@@ -236,7 +236,6 @@ class CineWindow(Adw.ApplicationWindow):
 
         self._video_area = VideoGLArea(self.mpv)
         self.offload = Gtk.GraphicsOffload(child=self._video_area)
-        self.offload.set_black_background(True)
         self.video_overlay.set_child(self.offload)
 
         self.connect("realize", self._set_video_area_ctx)
