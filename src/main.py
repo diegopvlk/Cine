@@ -46,9 +46,6 @@ logger = logging.getLogger(__name__)
 
 os.environ["GSK_RENDERER"] = "gl"
 
-# Set the icon shown in gnome sound settings
-os.environ["PIPEWIRE_PROPS"] = '{application.icon-name="io.github.diegopvlk.Cine"}'
-
 
 class CineApplication(Adw.Application):
     """The main application singleton class."""

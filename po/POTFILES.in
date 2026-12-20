@@ -13,6 +13,7 @@ src/playlist.blp
 src/playlist.py
 src/preferences.blp
 src/preferences.py
+src/pw-name.c
 src/save_session.py
 src/shortcuts-dialog.blp
 src/shortcuts.py

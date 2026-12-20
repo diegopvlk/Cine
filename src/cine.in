@@ -24,6 +24,7 @@ import sys
 import signal
 import locale
 import gettext
+import ctypes
 
 VERSION = '@VERSION@'
 pkgdatadir = '@pkgdatadir@'
@@ -52,6 +53,15 @@ if __name__ == '__main__':
     # but it doesn't work with mpv ao=pipewire
     GLib.set_prgname('cine')
     GLib.set_application_name(_('Cine'))
+
+    # Set the icon since the above doesn't work
+    os.environ["PIPEWIRE_PROPS"] = '{application.icon-name="io.github.diegopvlk.Cine"}'
+
+    # And set the name by interposing pw_get_application_name()
+    ctypes.CDLL(
+        os.path.join(pkgdatadir, 'cine', 'libpwname.so'),
+        mode=ctypes.RTLD_GLOBAL,
+    )
 
     from gi.repository import Gio
     resource = Gio.Resource.load(os.path.join(pkgdatadir, 'cine.gresource'))

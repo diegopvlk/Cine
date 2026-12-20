@@ -23,6 +23,14 @@ gnome.compile_resources('cine',
   dependencies: blueprints,
 )
 
+# Overrides libpipewire pw_get_application_name(), loaded from cine.in
+shared_library('pwname',
+  'pw-name.c',
+  dependencies: dependency('glib-2.0'),
+  install: true,
+  install_dir: moduledir,
+)
+
 python = import('python')
 
 conf = configuration_data()

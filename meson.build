@@ -1,4 +1,4 @@
-project('cine',
+project('cine', 'c',
           version: '1.9.4',
     meson_version: '>= 1.0.0',
   default_options: [ 'warning_level=2', 'werror=false', ],
