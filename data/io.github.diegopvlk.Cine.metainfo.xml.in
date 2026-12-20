@@ -72,6 +72,15 @@
   </requires>
 
   <releases>
+    <release version="1.9.4" date="2026-12-20">
+      <description translate="no">
+        <ul>
+          <li>Fixed fullscreen sleep/idle inhibition not working with Graphics Offload enabled</li>
+          <li>Fixed 2x speed canceling while holding down click and moving cursor</li>
+          <li>Fixed the system sound mixer displaying the wrong application name</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.3" date="2026-12-04">
       <description translate="no">
         <ul>
