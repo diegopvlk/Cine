@@ -1,0 +1,95 @@
+name: cine
+base: core26
+adopt-info: cine
+version: '1.9.3'
+platforms:
+  amd64:
+  arm64:
+grade: stable
+confinement: strict
+icon: data/icons/hicolor/scalable/apps/io.github.diegopvlk.Cine.svg
+
+apps:
+  cine:
+    command: usr/bin/cine
+    desktop: usr/share/applications/io.github.diegopvlk.Cine.desktop
+    common-id: io.github.diegopvlk.Cine
+    extensions: [gnome]
+    environment:
+      HOME: $SNAP_USER_COMMON
+      PYTHONPATH: $SNAP/usr/lib/python3/dist-packages:$SNAP/lib/python3.14/site-packages
+      PATH: $PATH:$SNAP/lib/python3.14/site-packages/bin
+    plugs:
+      - audio-playback
+      - network
+      - screen-inhibit-control
+      - home
+      - removable-media
+      - mount-observe
+      - udisks2
+      - optical-drive
+    slots: [mpris]
+
+plugs:
+  shared-memory:
+    private: true
+
+slots:
+  cine:
+    interface: dbus
+    bus: session
+    name: io.github.diegopvlk.Cine
+
+layout:
+  /usr/share/alsa:
+    symlink: $SNAP/gnome-platform/usr/share/alsa
+  /usr/share/cine:
+    symlink: $SNAP/usr/share/cine
+  /usr/share/iso-codes:
+    symlink: $SNAP/usr/share/iso-codes
+
+package-repositories:
+  - type: apt
+    url: https://ppa.launchpadcontent.net/ubuntuhandbook1/mpv/ubuntu
+    suites: [resolute]
+    components: [main]
+    architectures: [amd64, arm64]
+    key-id: F4E48910A020E77056748B745738AE8480447DDF
+
+parts:
+  deno:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip
+      - on arm64: https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-unknown-linux-gnu.zip
+    organize:
+      deno: bin/deno
+
+  yt-dlp:
+    after: [deno]
+    plugin: nil
+    build-packages:
+      - python3-pip
+    override-build: |
+      python3 -m pip install --upgrade --target="$CRAFT_PART_INSTALL/lib/python3.14/site-packages" yt-dlp yt-dlp-ejs
+
+  cine:
+    after: [yt-dlp]
+    plugin: meson
+    source: https://github.com/diegopvlk/Cine.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    parse-info: [io.github.diegopvlk.Cine.metainfo.xml]
+    stage-packages: [libmpv2, iso-codes]
+    override-pull: |
+      craftctl default
+      ln -s data/io.github.diegopvlk.Cine.metainfo.xml.in io.github.diegopvlk.Cine.metainfo.xml
+    meson-parameters:
+      - --prefix=/usr
+  
+  fix-python-paths:
+    after: [cine]
+    plugin: nil
+    override-prime: |
+      craftctl default
+      sed -i '1s|^#!/snap/gnome-core26-sdk/current/usr/bin/python3|#!/usr/bin/env python3|' $CRAFT_PRIME/usr/bin/cine
+      sed -i '1s|^#!/snap/gnome-core26-sdk/current/usr/bin/python3|#!/usr/bin/env python3|' $CRAFT_PRIME/lib/python3.14/site-packages/bin/yt-dlp
