@@ -463,10 +463,14 @@ class CineWindow(Adw.ApplicationWindow):
         long_press.connect("cancelled", self._cancel_click_hold)
         self.window_handle.add_controller(long_press)
 
+        self._gesture_drag_win: Gtk.GestureDrag
+
         for c in self.window_handle.observe_controllers():
             if isinstance(c, Gtk.GestureClick):
                 c.set_propagation_phase(Gtk.PropagationPhase.NONE)
                 c.set_button(9)
+            if isinstance(c, Gtk.GestureDrag):
+                self._gesture_drag_win = c
 
         @self._connect("notify::visible-dialog")
         def on_vis_dialog_change(*args):
@@ -1600,8 +1604,14 @@ class CineWindow(Adw.ApplicationWindow):
 
     def _on_click_hold(self, _gesture, *args):
         try:
-            if self._space_holding or self._is_hovering_ui():
+            if (
+                self._space_holding
+                or self._is_hovering_ui()
+                or self.start_page.props.visible
+            ):
                 return
+
+            self._gesture_drag_win.set_propagation_phase(Gtk.PropagationPhase.NONE)
 
             self._click_holding = True
             self.mpv.pause = False
@@ -1662,6 +1672,7 @@ class CineWindow(Adw.ApplicationWindow):
             self.mpv.speed = self._prev_speed
             self.mpv.show_text(f"{self.mpv.speed:g}x")
             self._click_holding = False
+            self._gesture_drag_win.set_propagation_phase(Gtk.PropagationPhase.BUBBLE)
         except ShutdownError:
             pass
 
