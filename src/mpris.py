@@ -268,7 +268,9 @@ class MPRIS:
     def _on_method_call(
         self, _con, _sender, _path, interface, method, params, invocation
     ):
-        idle_add_once(self._handle_method, method, params)
+        GLib.idle_add(
+            self._handle_method, method, params, priority=GLib.PRIORITY_DEFAULT
+        )
         invocation.return_value(None)
 
     def _handle_method(self, method, params):
